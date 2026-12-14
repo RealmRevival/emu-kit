@@ -22,10 +22,11 @@ pub struct OnlinePlayer {
 
 /// Minimal snapshot returned by `GET /api/status`.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(bound(deserialize = "P: Deserialize<'de>"))]
 pub struct ServerStatus<P = OnlinePlayer> {
     #[serde(default)]
     pub server: String,
-    #[serde(default)]
+    #[serde(default = "Vec::new")]
     pub players: Vec<P>,
 }
 
