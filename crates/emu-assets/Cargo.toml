@@ -1,0 +1,9 @@
+[package]
+name = "emu-assets"
+description = "Checked TSV rows and typed table contracts for game emulators"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false

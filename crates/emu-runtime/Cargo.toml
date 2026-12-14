@@ -1,0 +1,12 @@
+[package]
+name = "emu-runtime"
+description = "Atomic listener startup, cooperative task drain, and managed process shutdown"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["time", "rt", "macros", "net", "signal", "sync"] }

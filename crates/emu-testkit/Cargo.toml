@@ -1,0 +1,12 @@
+[package]
+name = "emu-testkit"
+description = "Loopback port reservations and bounded async assertions for headless integration tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["time", "rt", "macros"] }
