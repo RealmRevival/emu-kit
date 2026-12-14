@@ -2,7 +2,7 @@
 //! Shared HTTP JSON wire contract for emulator status and GM command bridges.
 //!
 //! Compatible with `emu-launcher-core::gm_bridge`:
-//! - `GET /api/status` -> [`ServerStatus`]
+//! - `GET /api/status` -> [`ServerStatus`] (or a game-specific status payload)
 //! - `POST /api/gm/command` with [`GmCommandRequest`] -> [`GmCommandReply`]
 
 use serde::{Deserialize, Serialize};
@@ -11,31 +11,22 @@ fn default_true() -> bool {
     true
 }
 
-/// An online character reported by `GET /api/status`.
+/// Minimal online character entry reported by `GET /api/status`.
+///
+/// Games that expose extra fields (level, zone, quests, client port, etc.)
+/// should define their own player/status structs.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 pub struct OnlinePlayer {
     pub name: String,
-    #[serde(default)]
-    pub char_id: i64,
-    #[serde(default)]
-    pub level: i32,
-    #[serde(default)]
-    pub client_port: u16,
-    #[serde(default)]
-    pub active_quests: Vec<String>,
-    #[serde(default)]
-    pub completed_quests: Vec<String>,
 }
 
-/// Snapshot returned by `GET /api/status`.
+/// Minimal snapshot returned by `GET /api/status`.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
-pub struct ServerStatus {
+pub struct ServerStatus<P = OnlinePlayer> {
     #[serde(default)]
     pub server: String,
     #[serde(default)]
-    pub players: Vec<OnlinePlayer>,
-    #[serde(default)]
-    pub live_commands: Vec<String>,
+    pub players: Vec<P>,
 }
 
 /// Payload sent to `POST /api/gm/command`.
@@ -84,13 +75,7 @@ mod tests {
             server: "Test".into(),
             players: vec![OnlinePlayer {
                 name: "Alice".into(),
-                char_id: 7,
-                level: 60,
-                client_port: 54321,
-                active_quests: vec!["q1".into()],
-                completed_quests: vec![],
             }],
-            live_commands: vec!["gold".into()],
         };
         let encoded = serde_json::to_string(&status).unwrap();
         let decoded: ServerStatus = serde_json::from_str(&encoded).unwrap();
